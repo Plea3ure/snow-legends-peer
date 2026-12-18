@@ -1,0 +1,4 @@
+const { PeerServer } = require('peer');
+const PORT = process.env.PORT || 9000;
+PeerServer({ port: PORT, path: '/myapp' });
+console.log('PeerJS server started on port ' + PORT);
