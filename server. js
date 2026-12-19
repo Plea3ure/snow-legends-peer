@@ -1,4 +1,22 @@
-const { PeerServer } = require('peer');
+const WebSocket = require('ws');
 const PORT = process.env.PORT || 9000;
-PeerServer({ port: PORT, path: '/myapp' });
-console.log('PeerJS server started on port ' + PORT);
+
+const wss = new WebSocket.Server({ port: PORT });
+
+wss.on('connection', (ws) => {
+  console.log('Клиент подключился');
+  
+  ws.on('message', (data) => {
+    // Просто пересылаем всем другим клиентам
+    const msg = data.toString();
+    wss.clients.forEach((client) => {
+      if (client !== ws && client.readyState === WebSocket.OPEN) {
+        client.send(msg);
+      }
+    });
+  });
+
+  ws.on('close', () => console.log('Клиент отключился'));
+});
+
+console.log('WS-релей запущен на порту ' + PORT);
